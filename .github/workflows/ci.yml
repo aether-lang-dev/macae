@@ -112,10 +112,14 @@ jobs:
       # v0.951.0 (2026-11-28) is a TRACKING bump again, no new primitive needed and no
       # source change (0.950.0 only changed the FreeBSD release, 0.951.0 only added
       # contrib.xmp setters). Verified: see the commit.
+      # v0.958.0 (2026-12-01) is a TRACKING bump again, no new primitive needed and no
+      # source change (its only change is how a typed declaration of a module-level
+      # slice var's name inside a function stores into the global). Verified: see the
+      # commit.
       # The floor stays where it is.
       - name: Install the Aether toolchain
         env:
-          AETHER_REF: ${{ vars.AETHER_REF || 'v0.951.0' }}
+          AETHER_REF: ${{ vars.AETHER_REF || 'v0.958.0' }}
         run: |
           curl -fsSL https://raw.githubusercontent.com/aether-lang-dev/aether/main/get.sh \
             | PREFIX="$HOME/.local" sh
