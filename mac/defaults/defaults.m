@@ -4,9 +4,10 @@
 #import <Foundation/Foundation.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../macae_arc.h"
 
 static NSUserDefaults* suite(const char* name) {
-    return [[[NSUserDefaults alloc] initWithSuiteName:[NSString stringWithUTF8String:name ? name : ""]] autorelease];
+    return MACAE_AUTORELEASE([[NSUserDefaults alloc] initWithSuiteName:[NSString stringWithUTF8String:name ? name : ""]]);
 }
 static NSString* key(const char* k) { return [NSString stringWithUTF8String:k ? k : ""]; }
 

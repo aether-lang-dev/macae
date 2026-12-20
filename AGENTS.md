@@ -81,9 +81,15 @@ or System Settings. Some behaviour depends on the SESSION, not the machine:
   returns a generic icon for any path, which is not a thumbnail of the file.
 - `attrlist.read()` follows a symlink given as the ROOT (`/etc`) but never
   follows entries; `test_attrlist` pins both.
-- Objective-C is compiled without ARC (`@source` files get the build's plain
-  cflags), so `.m` files use `@autoreleasepool`, `autorelease`, explicit
-  `retain`/`release`. Keep it that way in new modules.
+- Objective-C compiles both with ARC and without: a program that also
+  imports aether-ui gets its `@cflags("-fobjc-arc")` on every file (a
+  module's @cflags reach the whole C compile, Aether 0.1007.0). So `.m`
+  files use `@autoreleasepool` and the macros in `mac/macae_arc.h`
+  (`MACAE_RETAIN`, `MACAE_RELEASE`, `MACAE_AUTORELEASE`,
+  `MACAE_SUPER_DEALLOC`, `MACAE_DISPATCH_RELEASE`, `MACAE_BRIDGE` on a
+  toll-free cast), never a bare `retain`/`release`/`autorelease`. Keep it
+  that way in new modules; `test/check_arc_both.sh` compiles each `.m`
+  both ways.
 - Reserved words: `try` cannot be a function name (that is why it is
   `volume.read`). Don't name a C helper `dup` (unistd.h).
 

@@ -27,6 +27,9 @@ else
 fi
 rm -rf "$work"
 
+echo "=== every .m with ARC and without ==="
+if ! test/check_arc_both.sh > "${TMPDIR:-/tmp}/macae-arc.log" 2>&1; then cat "${TMPDIR:-/tmp}/macae-arc.log"; exit 1; fi; sed "s/^/  /" "${TMPDIR:-/tmp}/macae-arc.log"
+
 echo "=== suites ==="
 test/run_tests.sh
 rc=$?

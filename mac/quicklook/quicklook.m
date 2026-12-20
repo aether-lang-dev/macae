@@ -15,6 +15,7 @@
 #import <ImageIO/ImageIO.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../macae_arc.h"
 
 static char s_err[1024];
 static void set_err(NSString* s) {
@@ -26,7 +27,7 @@ char* macae_quicklook_error(void) { return strdup(s_err); }
 
 static int write_png(CGImageRef img, const char* out) {
     NSURL* u = [NSURL fileURLWithPath:[NSString stringWithUTF8String:out]];
-    CGImageDestinationRef dst = CGImageDestinationCreateWithURL((CFURLRef)u, CFSTR("public.png"), 1, NULL);
+    CGImageDestinationRef dst = CGImageDestinationCreateWithURL((MACAE_BRIDGE CFURLRef)u, CFSTR("public.png"), 1, NULL);
     if (!dst) return 0;
     CGImageDestinationAddImage(dst, img, NULL);
     int ok = CGImageDestinationFinalize(dst) ? 1 : 0;
@@ -45,9 +46,9 @@ int macae_quicklook_thumbnail(const char* path, int w, int h, const char* out, d
         }
         if (@available(macOS 10.15, *)) {
             NSURL* u = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path ? path : ""]];
-            QLThumbnailGenerationRequest* req = [[[QLThumbnailGenerationRequest alloc]
+            QLThumbnailGenerationRequest* req = MACAE_AUTORELEASE([[QLThumbnailGenerationRequest alloc]
                 initWithFileAtURL:u size:CGSizeMake(w, h) scale:1.0
-                representationTypes:QLThumbnailGenerationRequestRepresentationTypeAll] autorelease];
+                representationTypes:QLThumbnailGenerationRequestRepresentationTypeAll]);
             dispatch_semaphore_t sem = dispatch_semaphore_create(0);
             __block int ok = 0;
             __block NSString* why = nil;
@@ -56,17 +57,17 @@ int macae_quicklook_thumbnail(const char* path, int w, int h, const char* out, d
                     if (rep) {
                         CGImageRef img = [rep CGImage];
                         ok = img ? write_png(img, out) : 0;
-                        if (!ok) why = [@"could not write PNG" retain];
+                        if (!ok) why = MACAE_RETAIN(@"could not write PNG");
                     } else {
-                        why = [(error ? [error localizedDescription] : @"no representation") retain];
+                        why = MACAE_RETAIN(error ? [error localizedDescription] : @"no representation");
                     }
                     dispatch_semaphore_signal(sem);
                 }];
             long waited = dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(timeout_s * NSEC_PER_SEC)));
-            dispatch_release(sem);
+            MACAE_DISPATCH_RELEASE(sem);
             if (waited != 0) { set_err(@"timed out waiting for the thumbnail"); return 0; }
             if (!ok) set_err(why);
-            [why release];
+            MACAE_RELEASE(why);
             return ok;
         }
         set_err(@"needs macOS 10.15");
@@ -82,7 +83,7 @@ int macae_quicklook_thumbnail(const char* path, int w, int h, const char* out, d
 @implementation MacaePreviewItems
 - (NSInteger)numberOfPreviewItemsInPreviewPanel:(QLPreviewPanel*)panel { return (NSInteger)[self.urls count]; }
 - (id<QLPreviewItem>)previewPanel:(QLPreviewPanel*)panel previewItemAtIndex:(NSInteger)i { return self.urls[(NSUInteger)i]; }
-- (void)dealloc { self.urls = nil; [super dealloc]; }
+- (void)dealloc { self.urls = nil; MACAE_SUPER_DEALLOC(); }
 @end
 
 static MacaePreviewItems* s_items;

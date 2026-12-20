@@ -4,6 +4,7 @@
 #import <AppKit/AppKit.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../macae_arc.h"
 
 static NSURL* file_url(const char* p) {
     return [NSURL fileURLWithPath:[NSString stringWithUTF8String:p ? p : ""]];
@@ -80,8 +81,8 @@ char* macae_workspace_frontmost_app(void) {
 static NSArray* s_running;
 int macae_workspace_running(void) {
     @autoreleasepool {
-        [s_running release];
-        s_running = [[[NSWorkspace sharedWorkspace] runningApplications] retain];
+        MACAE_RELEASE(s_running);
+        s_running = MACAE_RETAIN([[NSWorkspace sharedWorkspace] runningApplications]);
         return (int)[s_running count];
     }
 }

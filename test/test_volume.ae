@@ -3,6 +3,7 @@
 import std.spec
 import std.string
 import std.fs
+import std.os
 import mac.volume
 
 main() {
@@ -24,7 +25,12 @@ main() {
             spec.assert_true(string.length(volume.name()) > 0, "a name")
             spec.assert_true(string.length(volume.format()) > 0, "a format")
             spec.assert_eq(volume.is_root(), 1, "it is the root filesystem")
-            spec.assert_eq(volume.is_internal(), 1, "internal")
+            // The boot volume is not always internal (a Mac can boot from
+            // an external SSD), so hold the answer to diskutil's own.
+            plist, _ = os.exec("diskutil info -plist / | grep -A1 '<key>Internal</key>' | tail -1")
+            want = 0
+            if string.contains(plist, "<true/>") == 1 { want = 1 }
+            spec.assert_eq(volume.is_internal(), want, "internal, as diskutil says")
             spec.assert_str_eq(volume.mount_point(), "/", "mounted at /")
         }
         spec.it("agrees with statvfs on the total, within a block") callback {
