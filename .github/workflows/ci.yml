@@ -125,10 +125,12 @@ jobs:
       # primitive and no source change. Verified: see the commit.
       # v0.1020.0 (2026-12-23) is a TRACKING bump again, no new primitive needed and no
       # source change. Verified: see the commit.
+      # v0.1023.0 (2026-12-24) is a TRACKING bump again (0.1021.0-0.1023.0 only add std.csv,
+      # std.recoverable and `ae build --units`), no source change. Verified: see the commit.
       # The floor stays where it is.
       - name: Install the Aether toolchain
         env:
-          AETHER_REF: ${{ vars.AETHER_REF || 'v0.1020.0' }}
+          AETHER_REF: ${{ vars.AETHER_REF || 'v0.1023.0' }}
         run: |
           curl -fsSL https://raw.githubusercontent.com/aether-lang-dev/aether/main/get.sh \
             | PREFIX="$HOME/.local" sh
